@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Grid: Recovery Mission</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;600;800&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background-color: #050505; color: #e0e0e0; overflow-x: hidden; margin: 0; }
+        .cyber-font { font-family: 'Courier Prime', monospace; }
+        
+        .glitch { animation: glitch 0.2s linear infinite; }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        .cyber-btn {
+            background: linear-gradient(45deg, #0f172a, #1e293b);
+            border: 1px solid #38bdf8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .cyber-btn:hover:not(.cyber-btn-disabled) {
+            background: #38bdf8;
+            color: #0f172a;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+        }
+        .cyber-btn-disabled {
+            opacity: 0.3;
+            pointer-events: none;
+            border-color: #ef4444;
+            box-shadow: none;
+        }
+        .hacker-assist-glow {
+            animation: hackerGlow 1.5s infinite alternate;
+        }
+        @keyframes hackerGlow {
+            from { box-shadow: 0 0 10px #34d399, inset 0 0 10px #34d399; border-color: #34d399; }
+            to { box-shadow: 0 0 20px #34d399, inset 0 0 20px #34d399; border-color: #10b981; }
+        }
+        
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: rgba(56, 189, 248, 0.5);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+            z-index: 100;
+        }
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .cyber-spark {
+            position: fixed;
+            top: -50px;
+            pointer-events: none;
+            z-index: 1000;
+            text-shadow: 0 0 10px currentColor;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col items-center justify-center relative bg-gray-950">
+    <div class="scan-line"></div>
+    
+    <div id="start-screen" class="z-10 w-full max-w-2xl p-8 bg-gray-900 border border-cyan-800 rounded-lg shadow-[0_0_30px_rgba(8,145,178,0.3)] text-center relative overflow-hidden flex flex-col h-full md:h-auto max-h-screen overflow-y-auto">
+        <h1 class="text-4xl md:text-5xl font-bold text-cyan-400 mb-2 cyber-font tracking-wider mt-4">THE GRID</h1>
+        <h2 class="text-xl md:text-2xl text-cyan-200 mb-6">RECOVERY MISSION</h2>
+        
+        <div class="bg-gray-800 border-l-4 border-cyan-500 p-4 mb-6 text-right text-sm md:text-base text-gray-300">
+            <p class="font-bold text-cyan-400 mb-2">תדריך משימה לסוכן/ת:</p>
+            <ul class="list-disc list-inside space-y-1">
+                <li>רשת התקשורת קרסה. עליך לשקם את התדרים (קבוצות האותיות).</li>
+                <li><strong class="text-white">חובה להפעיל סאונד במכשיר</strong> - המערכת תשדר צלילים שעליך לפענח.</li>
+                <li><strong>נתקעת?</strong> אל דאגה. "פרוטוקול האקרים" יופעל אוטומטית ויסייע לך לפרוץ את החסימה.</li>
+            </ul>
+        </div>
+
+        <div class="mb-6 border border-gray-700 p-4 rounded bg-gray-950/50 relative shadow-[inset_0_0_15px_rgba(0,0,0,0.5)]">
+            <p class="text-cyan-500 mb-3 text-sm font-bold tracking-widest">>> תצורת רמה (LEVEL SELECT) <<</p>
+            <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="startGameAt(1)" class="cyber-btn px-4 py-2 rounded font-bold text-sm">LVL 1</button>
+                <button onclick="startGameAt(2)" class="cyber-btn px-4 py-2 rounded font-bold text-sm">LVL 2</button>
+                <button onclick="startGameAt(3)" class="cyber-btn px-4 py-2 rounded font-bold text-sm">LVL 3</button>
+                <button onclick="startGameAt(4)" class="cyber-btn px-4 py-2 rounded font-bold text-sm">LVL 4</button>
+                <button onclick="startGameAt(5)" class="cyber-btn px-4 py-2 rounded font-bold text-sm">LVL 5</button>
+                <button onclick="startGameAt(6)" class="px-4 py-2 rounded font-bold text-sm bg-red-900/50 border border-red-500 text-red-400 hover:bg-red-600 hover:text-white transition-colors shadow-[0_0_10px_rgba(255,0,0,0.3)]">LVL 6 (PRO)</button>
+            </div>
+        </div>
+        
+        <button onclick="startGameAt(1)" class="cyber-btn w-full py-5 text-xl font-bold rounded-lg mt-auto mb-4 shadow-[0_0_20px_rgba(56,189,248,0.4)]">
+            הבנתי, התחל משימה (רמה 1)
+        </button>
+    </div>
+
+    <div id="game-ui" class="hidden w-full h-full max-w-4xl flex-col p-4 z-10">
+        <!-- Header -->
+        <div class="flex justify-between items-center border-b border-cyan-800 pb-2 mb-2 mt-2">
+            <div class="flex flex-col">
+                <span class="text-cyan-500 text-xs cyber-font">AGENT STATUS</span>
+                <span class="text-green-400 font-bold">ONLINE</span>
+            </div>
+            <div class="text-center">
+                <h2 id="stage-display" class="text-2xl font-bold text-cyan-300 cyber-font tracking-widest">G1:S1</h2>
+                <div id="score-display" class="text-sm text-cyan-600">אנרגיית רשת: 0</div>
+            </div>
+            <div class="flex flex-col items-end">
+                <span class="text-cyan-500 text-xs cyber-font">SYSTEM</span>
+                <span class="text-cyan-200">RECOVERING</span>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-900 border border-cyan-900 rounded-full h-3 mb-4 overflow-hidden relative shadow-[0_0_5px_rgba(8,145,178,0.5)]">
+            <div id="mission-progress" class="bg-cyan-400 h-full transition-all duration-500 shadow-[0_0_10px_rgba(56,189,248,0.8)]" style="width: 0%"></div>
+        </div>
+
+        <!-- Hacker Alert -->
+        <div id="hacker-alert" class="hidden bg-green-900/80 border border-green-400 text-green-300 p-2 text-center rounded mb-4 text-sm animate-pulse flex items-center justify-center gap-2">
+            <span>⚠️</span> <span id="hacker-msg">פרוטוקול עוקף מופעל...</span>
+        </div>
+
+        <!-- Terminal output -->
+        <div id="terminal" class="bg-black border border-gray-800 p-2 h-16 overflow-y-auto mb-4 cyber-font text-xs text-green-500 rounded flex flex-col justify-end">
+            <div>> מערכת אתחול מוכנה. ממתין לפקודה...</div>
+        </div>
+
+        <!-- Dynamic Stage Area -->
+        <div id="stage-container" class="flex-1 flex flex-col items-center justify-center w-full border border-cyan-900/50 rounded-lg bg-gray-900/30 p-4 relative min-h-[300px] overflow-y-auto">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            group: 1,     
+            stage: 1,     
+            subStage: 1,  
+            score: 0,
+            consecutiveErrors: 0,
+            spellingBuffer: [],
+            lastWord: '',
+            completedTasks: 0,
+            totalTasks: 10
+        };
+
+        const gameData = {
+            1: {
+                letters: [{u:'A', l:'a'}, {u:'B', l:'b'}, {u:'C', l:'c'}, {u:'T', l:'t'}, {u:'M', l:'m'}],
+                syllables: [{parts:['B','A'], res:'BA'}, {parts:['M','A'], res:'MA'}, {parts:['C','A'], res:'CA'}, {parts:['T','A'], res:'TA'}],
+                words: [{w:'CAT', img:'🐱'}, {w:'BAT', img:'🦇'}, {w:'MAT', img:'🔲'}, {w:'CAB', img:'🚕'}, {w:'MAC', img:'💻'}],
+                sentences: ["A CAT ON A MAT", "THE BAT IS IN THE CAB"]
+            },
+            2: {
+                letters: [{u:'I', l:'i'}, {u:'S', l:'s'}, {u:'P', l:'p'}, {u:'N', l:'n'}, {u:'D', l:'d'}],
+                syllables: [{parts:['S','I'], res:'SI'}, {parts:['P','I'], res:'PI'}, {parts:['N','I'], res:'NI'}, {parts:['D','A'], res:'DA'}],
+                words: [{w:'SPIN', img:'🌀'}, {w:'PIG', img:'🐷'}, {w:'SAND', img:'🏖️'}, {w:'PIN', img:'📌'}, {w:'PAN', img:'🍳'}, {w:'SAD', img:'😢'}],
+                sentences: ["SPIN THE PIN", "A PIG ON THE SAND"]
+            },
+            3: {
+                letters: [{u:'O', l:'o'}, {u:'U', l:'u'}, {u:'G', l:'g'}, {u:'F', l:'f'}, {u:'H', l:'h'}, {u:'L', l:'l'}],
+                syllables: [{parts:['G','O'], res:'GO'}, {parts:['H','O'], res:'HO'}, {parts:['F','U'], res:'FU'}, {parts:['L','O'], res:'LO'}],
+                words: [{w:'FROG', img:'🐸'}, {w:'DOG', img:'🐶'}, {w:'LOG', img:'🪵'}, {w:'HUT', img:'🛖'}, {w:'SUN', img:'☀️'}, {w:'FLAG', img:'🚩'}],
+                sentences: ["THE FROG IS ON THE LOG", "A DOG IN THE HUT"]
+            },
+            4: {
+                letters: [{u:'E', l:'e'}, {u:'R', l:'r'}, {u:'K', l:'k'}, {u:'V', l:'v'}, {u:'W', l:'w'}],
+                syllables: [{parts:['R','E'], res:'RE'}, {parts:['K','E'], res:'KE'}, {parts:['W','E'], res:'WE'}, {parts:['V','E'], res:'VE'}],
+                words: [{w:'GREEN', img:'🟩'}, {w:'RIVER', img:'🏞️'}, {w:'WEEK', img:'📅'}, {w:'VET', img:'🩺'}, {w:'TREE', img:'🌳'}, {w:'DESK', img:'🪑'}],
+                sentences: ["THE VET IS BY THE RIVER", "A GREEN TREE"]
+            },
+            5: {
+                letters: [{u:'J', l:'j'}, {u:'Q', l:'q'}, {u:'X', l:'x'}, {u:'Y', l:'y'}, {u:'Z', l:'z'}],
+                syllables: [{parts:['J','U'], res:'JU'}, {parts:['Z','I'], res:'ZI'}, {parts:['Y','E'], res:'YE'}, {parts:['Q','U'], res:'QU'}],
+                words: [{w:'JUMPING', img:'🦘'}, {w:'BOXES', img:'📦'}, {w:'ZEBRA', img:'🦓'}, {w:'QUIZ', img:'📝'}, {w:'YELLING', img:'🗣️'}, {w:'FOXES', img:'🦊'}],
+                sentences: ["THE ZEBRA IS JUMPING", "YELLOW BOXES FOR THE QUIZ"]
+            },
+            6: {
+                letters: [{u:'SH', l:'sh'}, {u:'CH', l:'ch'}, {u:'TH', l:'th'}, {u:'WH', l:'wh'}, {u:'NG', l:'ng'}],
+                syllables: [{parts:['S','H'], res:'SH'}, {parts:['C','H'], res:'CH'}, {parts:['T','H'], res:'TH'}],
+                words: [{w:'CHAMPION', img:'🏆'}, {w:'THUNDER', img:'⚡'}, {w:'SHADOW', img:'👤'}, {w:'WHALE', img:'🐳'}, {w:'KINGDOM', img:'👑'}, {w:'FLASH', img:'📸'}],
+                sentences: ["THE CHAMPION HAS THE CROWN", "THUNDER IN THE SHADOWS"]
+            }
+        };
+
+        let synth;
+        function initSystem() {
+            if (!synth) {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!synth) return;
+            try {
+                const now = Tone.now();
+                if (type === 'success') {
+                    synth.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(["G2", "C2"], "8n", now);
+                } else if (type === 'type') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'startup') {
+                    synth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "4n", now);
+                } else if (type === 'victory') {
+                    synth.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
+                    synth.triggerAttackRelease(["F4", "A4", "C5"], "8n", now + 0.3);
+                    synth.triggerAttackRelease(["G4", "B4", "D5"], "8n", now + 0.6);
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "2n", now + 0.9);
+                }
+            } catch (e) {
+                console.log("Audio skipped", e);
+            }
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.8; 
+            
+            const voices = window.speechSynthesis.getVoices();
+            const goodVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Natural')));
+            if(goodVoice) {
+                utterance.voice = goodVoice;
+            }
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function updateTerminal(msg) {
+            const term = document.getElementById('terminal');
+            const div = document.createElement('div');
+            div.textContent = `> ${msg}`;
+            term.appendChild(div);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        function updateScore(points) {
+            state.score += points;
+            document.getElementById('score-display').textContent = `אנרגיית רשת: ${state.score}`;
+        }
+
+        function getRepetitionsForStage(stageNum, groupNum) {
+            if (stageNum === 4 || stageNum === 5) {
+                return groupNum === 6 ? 5 : 3; 
+            }
+            return 1;
+        }
+
+        function updateProgressBar() {
+            const percentage = Math.min((state.completedTasks / state.totalTasks) * 100, 100);
+            const progressEl = document.getElementById('mission-progress');
+            if (progressEl) {
+                progressEl.style.width = `${percentage}%`;
+            }
+        }
+
+        function startGameAt(level) {
+            initSystem();
+            Tone.start();
+            playSound('startup');
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-ui').classList.remove('hidden');
+            document.getElementById('game-ui').classList.add('flex');
+            
+            state.group = level;
+            state.stage = 1;
+            state.subStage = 1;
+            state.score = 0;
+            state.completedTasks = 0;
+            
+            state.totalTasks = 0;
+            for (let i = 1; i <= 6; i++) {
+                state.totalTasks += getRepetitionsForStage(i, level);
+            }
+            
+            updateScore(0);
+            updateProgressBar();
+            loadStage();
+        }
+
+        function loadStage() {
+            const container = document.getElementById('stage-container');
+            container.innerHTML = ''; 
+            state.consecutiveErrors = 0;
+
+            const reps = getRepetitionsForStage(state.stage, state.group);
+            const subStageText = reps > 1 ? ` (חלק ${state.subStage} מתוך ${reps})` : '';
+
+            document.getElementById('stage-display').textContent = `LVL ${state.group} : S${state.stage}`;
+            document.getElementById('stage-display').classList.remove('text-red-400', 'animate-pulse');
+            
+            updateTerminal(`טוען פרוטוקול ${state.stage}${subStageText}: ${getStageTitle(state.stage)}...`);
+            
+            setTimeout(() => {
+                switch(state.stage) {
+                    case 1: renderStage1(container); break;
+                    case 2: renderStage2(container); break;
+                    case 3: renderStage3(container); break;
+                    case 4: renderStage4(container); break;
+                    case 5: renderStage5(container); break;
+                    case 6: renderStage6(container); break;
+                }
+            }, 600);
+        }
+
+        function getStageTitle(stageNum) {
+            const titles = ["זיהוי האות", "סנכרון הברה", "סריקת שטח", "הפעלת ליבה", "נעילת צופן", "שידור הודעה"];
+            return titles[stageNum-1];
+        }
+
+        function handleAnswer(isCorrect, element) {
+            if (isCorrect) {
+                playSound('success');
+                updateScore(100);
+                element.classList.add('bg-green-600', 'text-white', 'border-green-400');
+                updateTerminal("פענוח מוצלח. התדר יוצב.");
+                
+                const btns = document.querySelectorAll('.option-btn');
+                btns.forEach(b => b.classList.add('pointer-events-none'));
+
+                setTimeout(() => advanceGame(), 1000);
+            } else {
+                playSound('error');
+                state.consecutiveErrors++;
+                
+                const container = document.getElementById('stage-container');
+                container.classList.add('glitch');
+                setTimeout(() => container.classList.remove('glitch'), 300);
+                
+                element.classList.add('opacity-30', 'pointer-events-none', 'border-red-500');
+                updateTerminal("אות התדר חלש. מומלץ לנסות שנית.");
+
+                if (state.consecutiveErrors >= 3) {
+                    activateHackerAssist();
+                }
+            }
+        }
+
+        function activateHackerAssist() {
+            const alert = document.getElementById('hacker-alert');
+            document.getElementById('hacker-msg').textContent = "פרוטוקול עוקף הופעל. מסנן נתיבים שגויים...";
+            alert.classList.remove('hidden');
+            playSound('startup'); 
+            
+            setTimeout(() => {
+                alert.classList.add('hidden');
+                updateTerminal("פרוטוקול עוקף: הוסרו נתיבים שגויים.");
+                
+                const wrongBtns = document.querySelectorAll('.option-btn[data-correct="false"]:not(.opacity-30)');
+                if (wrongBtns.length > 0) wrongBtns[0].classList.add('cyber-btn-disabled');
+                
+                const rightBtn = document.querySelector('.option-btn[data-correct="true"]');
+                if(rightBtn) rightBtn.classList.add('hacker-assist-glow');
+            }, 1500);
+        }
+
+        function advanceGame() {
+            state.completedTasks++;
+            updateProgressBar();
+            
+            const reps = getRepetitionsForStage(state.stage, state.group);
+            if (state.subStage < reps) {
+                state.subStage++;
+                loadStage();
+            } else {
+                if (state.stage < 6) {
+                    state.stage++;
+                    state.subStage = 1;
+                    loadStage();
+                } else {
+                    showGroupComplete();
+                }
+            }
+        }
+
+        function showGroupComplete() {
+            const container = document.getElementById('stage-container');
+            
+            const isFinal = state.group === 6;
+            const title = isFinal ? "כל התדרים יוצבו! השרתים שוקמו לחלוטין." : `סנכרון קבוצה ${state.group} הושלם בהצלחה.`;
+            const nextAction = isFinal ? "showVictoryScreen()" : "nextGroup()";
+            const btnText = isFinal ? "הפעל מנגנון שיקום סופי (VICTORY) 🏆" : "עבור/י לקבוצת התדרים הבאה (NEXT) ⏩";
+            const btnClass = isFinal ? "bg-green-900 border-green-500 hover:bg-green-700 text-white shadow-[0_0_20px_rgba(34,197,94,0.6)]" : "cyber-btn";
+
+            if (!isFinal) {
+                playSound('success');
+                setTimeout(() => playSound('startup'), 300);
+            } else {
+                playSound('startup');
+            }
+
+            container.innerHTML = `
+                <div class="text-center w-full max-w-md mx-auto py-8">
+                    <div class="w-24 h-24 md:w-32 md:h-32 mx-auto mb-6 rounded-full border-4 ${isFinal ? 'border-yellow-400 shadow-[0_0_30px_rgba(250,204,21,0.6)]' : 'border-green-400 shadow-[0_0_30px_rgba(57,255,20,0.6)]'} flex items-center justify-center bg-gray-900">
+                        <span class="text-5xl md:text-6xl">${isFinal ? '👑' : '🏅'}</span>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-bold ${isFinal ? 'text-yellow-400' : 'text-green-400'} mb-4">${title}</h2>
+                    <p class="text-cyan-200 mb-2">דרגת סוכן: מומחה תדרים (Level ${state.group})</p>
+                    <p class="text-sm text-cyan-500 mb-8">אנרגיית רשת שנצברה: ${state.score}</p>
+                    <div class="flex flex-col gap-4">
+                        <button onclick="${nextAction}" class="px-6 py-4 text-lg font-bold rounded transition-colors ${btnClass} animate-pulse">${btnText}</button>
+                    </div>
+                </div>
+            `;
+            updateTerminal(title);
+        }
+
+        function showVictoryScreen() {
+            document.getElementById('game-ui').classList.add('hidden');
+            
+            const victoryUI = document.createElement('div');
+            victoryUI.id = 'victory-screen';
+            victoryUI.className = 'fixed inset-0 bg-gray-950 z-50 flex flex-col items-center justify-center p-4 text-center overflow-hidden';
+            victoryUI.innerHTML = `
+                <div class="z-10 bg-gray-900/80 p-8 rounded-xl border border-green-500 shadow-[0_0_50px_rgba(34,197,94,0.5)] backdrop-blur-sm max-w-2xl w-full">
+                    <h1 class="text-4xl md:text-6xl font-bold text-green-400 mb-6 cyber-font glitch tracking-widest drop-shadow-[0_0_15px_rgba(34,197,94,1)]">SYSTEM RESTORED</h1>
+                    <h2 class="text-xl md:text-3xl text-cyan-300 mb-8">כל התדרים שוקמו בהצלחה! הרשת חזרה לאוויר.</h2>
+                    
+                    <div class="bg-gray-950 border border-yellow-500 p-6 rounded-lg mb-10 shadow-[inset_0_0_20px_rgba(250,204,21,0.2)]">
+                        <p class="text-lg text-gray-300 mb-2">תעודת סיום - דירוג סוכן סופי:</p>
+                        <p class="text-4xl md:text-5xl text-yellow-400 font-bold cyber-font tracking-widest drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]">MASTER HACKER</p>
+                        <p class="text-cyan-500 mt-6 font-bold">סך אנרגיית רשת: ${state.score}</p>
+                    </div>
+                    
+                    <button onclick="location.reload()" class="cyber-btn px-8 py-4 text-xl font-bold rounded-full hover:scale-105 transition-transform">
+                        התנתק מהמערכת (PLAY AGAIN)
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(victoryUI);
+
+            playSound('victory');
+            startCyberCelebration();
+        }
+
+        function startCyberCelebration() {
+            const colors = ['#34d399', '#38bdf8', '#facc15', '#a78bfa'];
+            const chars = ['0', '1', '{', '}', '<', '>', '/', '*', 'SYS', 'OK'];
+            
+            for (let i = 0; i < 120; i++) {
+                setTimeout(() => {
+                    const spark = document.createElement('div');
+                    spark.className = 'cyber-spark cyber-font font-bold';
+                    spark.style.left = Math.random() * 100 + 'vw';
+                    spark.style.color = colors[Math.floor(Math.random() * colors.length)];
+                    spark.style.fontSize = (Math.random() * 20 + 12) + 'px';
+                    spark.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    spark.innerText = chars[Math.floor(Math.random() * chars.length)];
+                    document.body.appendChild(spark);
+                    
+                    setTimeout(() => spark.remove(), 5000);
+                }, i * 40); 
+            }
+        }
+
+        function nextGroup() {
+            state.group++;
+            state.stage = 1;
+            state.subStage = 1;
+            state.completedTasks = 0;
+            
+            state.totalTasks = 0;
+            for (let i = 1; i <= 6; i++) {
+                state.totalTasks += getRepetitionsForStage(i, state.group);
+            }
+            
+            updateProgressBar();
+            loadStage();
+        }
+
+        function renderStage1(container) {
+            const data = gameData[state.group];
+            const target = data.letters[Math.floor(Math.random() * data.letters.length)];
+            
+            let options = [target.u];
+            while(options.length < 3) {
+                const r = data.letters[Math.floor(Math.random() * data.letters.length)].u;
+                if (!options.includes(r)) options.push(r);
+            }
+            options = options.sort(() => Math.random() - 0.5);
+
+            container.innerHTML = `
+                <div class="text-center w-full">
+                    <button onclick="speak('${target.l}')" class="cyber-btn rounded-full w-16 h-16 md:w-20 md:h-20 mb-8 text-3xl md:text-4xl flex items-center justify-center mx-auto shadow-[0_0_15px_rgba(56,189,248,0.5)]">
+                        🔊
+                    </button>
+                    <p class="text-cyan-300 mb-6 font-bold">זהה/י את צליל התדר וסמן/י את האות התואמת:</p>
+                    <div class="flex justify-center gap-4">
+                        ${options.map(opt => `
+                            <button onclick="handleAnswer(${opt === target.u}, this)" data-correct="${opt === target.u}" class="option-btn cyber-btn w-16 h-20 md:w-20 md:h-24 text-3xl md:text-4xl font-bold rounded cyber-font">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            setTimeout(() => speak(target.l), 500);
+        }
+
+        function renderStage2(container) {
+            const data = gameData[state.group];
+            const target = data.syllables[Math.floor(Math.random() * data.syllables.length)];
+            
+            container.innerHTML = `
+                <div class="text-center w-full">
+                    <div class="flex justify-center items-center gap-3 md:gap-4 mb-8">
+                        <div class="w-12 h-12 md:w-16 md:h-16 border-2 border-dashed border-cyan-500 flex items-center justify-center text-2xl md:text-3xl font-bold text-cyan-400 cyber-font bg-gray-800">${target.parts[0]}</div>
+                        <span class="text-xl md:text-2xl text-cyan-600">+</span>
+                        <div class="w-12 h-12 md:w-16 md:h-16 border-2 border-dashed border-cyan-500 flex items-center justify-center text-2xl md:text-3xl font-bold text-cyan-400 cyber-font bg-gray-800">${target.parts[1]}</div>
+                    </div>
+                    <p class="text-cyan-300 mb-6 font-bold">סנכרון תדרים נדרש. בחר/י את הצירוף שנוצר:</p>
+                    <div class="flex justify-center gap-4">
+                        <button onclick="handleAnswer(false, this)" data-correct="false" class="option-btn cyber-btn px-4 md:px-6 py-3 md:py-4 text-2xl md:text-3xl font-bold rounded cyber-font">${target.parts[1]}${target.parts[0]}</button>
+                        <button onclick="handleAnswer(true, this)" data-correct="true" class="option-btn cyber-btn px-4 md:px-6 py-3 md:py-4 text-2xl md:text-3xl font-bold rounded cyber-font">${target.res}</button>
+                    </div>
+                </div>
+            `;
+            setTimeout(() => speak(target.res.toLowerCase()), 500);
+        }
+
+        function renderStage3(container) {
+            const data = gameData[state.group];
+            const target = data.letters[Math.floor(Math.random() * data.letters.length)];
+            
+            let options = [target.l];
+            while(options.length < 3) {
+                const r = data.letters[Math.floor(Math.random() * data.letters.length)].l;
+                if (!options.includes(r)) options.push(r);
+            }
+            options = options.sort(() => Math.random() - 0.5);
+
+            container.innerHTML = `
+                <div class="text-center w-full">
+                    <div class="w-20 h-20 md:w-24 md:h-24 mx-auto mb-8 border-4 border-cyan-400 flex items-center justify-center text-5xl md:text-6xl font-bold text-white cyber-font bg-blue-900 shadow-[0_0_20px_rgba(56,189,248,0.4)]">
+                        ${target.u}
+                    </div>
+                    <p class="text-cyan-300 mb-6 font-bold text-sm md:text-base">התאם/י תדר קטן (Lowercase) לתדר הגדול (Capital):</p>
+                    <div class="flex justify-center gap-4">
+                        ${options.map(opt => `
+                            <button onclick="handleAnswer(${opt === target.l}, this)" data-correct="${opt === target.l}" class="option-btn cyber-btn w-16 h-20 md:w-20 md:h-24 text-3xl md:text-4xl font-bold rounded cyber-font">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStage4(container) {
+            const data = gameData[state.group];
+            let target;
+            do {
+                target = data.words[Math.floor(Math.random() * data.words.length)];
+            } while (state.lastWord === target.w && data.words.length > 1);
+            state.lastWord = target.w;
+            
+            let options = [target];
+            while(options.length < 3) {
+                const r = data.words[Math.floor(Math.random() * data.words.length)];
+                if (!options.includes(r)) options.push(r);
+            }
+            options = options.sort(() => Math.random() - 0.5);
+
+            container.innerHTML = `
+                <div class="text-center w-full">
+                    <h2 class="text-4xl md:text-6xl font-bold text-white tracking-widest cyber-font mb-4 drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]">${target.w}</h2>
+                    <button onclick="speak('${target.w.toLowerCase()}')" class="text-xs md:text-sm text-cyan-400 border border-cyan-600 rounded px-3 py-1 mb-6 hover:bg-cyan-900 transition-colors">
+                        🔊 כלי סיוע: שמע מילה
+                    </button>
+                    <p class="text-cyan-300 mb-6 font-bold text-sm md:text-base">קרא/י את הצופן ובחר/י את הייצוג הויזואלי התואם:</p>
+                    <div class="flex justify-center gap-3 md:gap-4 flex-wrap">
+                        ${options.map(opt => `
+                            <button onclick="handleAnswer(${opt.w === target.w}, this)" data-correct="${opt.w === target.w}" class="option-btn cyber-btn w-20 h-20 md:w-24 md:h-24 text-4xl md:text-5xl rounded flex items-center justify-center bg-gray-800">
+                                ${opt.img}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStage5(container) {
+            const data = gameData[state.group];
+            let target;
+            do {
+                target = data.words[Math.floor(Math.random() * data.words.length)];
+            } while (state.lastWord === target.w && data.words.length > 1);
+            state.lastWord = target.w;
+            
+            state.spellingBuffer = [];
+            let wordLetters = target.w.split('');
+            
+            // 1. קודם כל נכניס את אותיות המילה המקורית למקלדת (כדי להבטיח שהן שם)
+            let keys = [...wordLetters];
+            
+            // 2. נאסוף אותיות מסיחות מכל הרמות הקודמות (רק אותיות בודדות, לא צירופים כמו SH)
+            let allAvailableLetters = [];
+            for (let i = 1; i <= state.group; i++) {
+                gameData[i].letters.forEach(l => {
+                    const str = l.u;
+                    if (str.length === 1 && !wordLetters.includes(str)) {
+                        allAvailableLetters.push(str);
+                    }
+                });
+            }
+            allAvailableLetters = allAvailableLetters.sort(() => Math.random() - 0.5);
+            
+            // 3. נוסיף רעש לפי הרמה, אבל נוודא שיש מקום במסך למקלדת
+            const noiseAmount = Math.min(state.group * 2, 8); 
+            for(let i = 0; i < noiseAmount; i++) {
+                if (allAvailableLetters.length > 0) {
+                    keys.push(allAvailableLetters.pop());
+                }
+            }
+            
+            // 4. נערבב את המקלדת
+            keys = keys.sort(() => Math.random() - 0.5);
+
+            window.handleKeyClick = function(letter, btn) {
+                if (btn.classList.contains('opacity-30') || btn.classList.contains('cyber-btn-disabled')) return;
+                playSound('type');
+                
+                const nextIndex = state.spellingBuffer.length;
+                const expectedLetter = target.w[nextIndex];
+                
+                if (letter === expectedLetter) {
+                    state.spellingBuffer.push(letter);
+                    btn.classList.add('opacity-30', 'pointer-events-none');
+                    updateSpellingDisplay(target.w);
+                    updateTerminal(`אות התקבלה: ${letter}`);
+                    
+                    if (state.spellingBuffer.length === target.w.length) {
+                        playSound('success');
+                        updateScore(150);
+                        updateTerminal("נעילת צופן הושלמה בהצלחה.");
+                        setTimeout(() => advanceGame(), 1000);
+                    }
+                } else {
+                    playSound('error');
+                    state.consecutiveErrors++;
+                    const stageContainer = document.getElementById('stage-container');
+                    stageContainer.classList.add('glitch');
+                    setTimeout(() => stageContainer.classList.remove('glitch'), 300);
+                    updateTerminal(`שגיאת הקלדה. ציפיתי לאות אחרת.`);
+                    
+                    if (state.consecutiveErrors >= 3) {
+                        activateHackerAssistForSpelling(target.w);
+                    }
+                }
+            };
+
+            function updateSpellingDisplay(word) {
+                const display = document.getElementById('spelling-display');
+                display.innerHTML = word.split('').map((char, i) => `
+                    <div class="w-7 h-9 md:w-9 md:h-11 border-b-4 ${i < state.spellingBuffer.length ? 'border-green-400 text-green-400' : 'border-cyan-700 text-transparent'} flex items-end justify-center text-lg md:text-xl font-bold cyber-font pb-1 transition-colors">
+                        ${i < state.spellingBuffer.length ? char : char}
+                    </div>
+                `).join('');
+            }
+
+            window.activateHackerAssistForSpelling = function(word) {
+                const alert = document.getElementById('hacker-alert');
+                document.getElementById('hacker-msg').textContent = "פרוטוקול עוקף: מסנן תווים לא חוקיים...";
+                alert.classList.remove('hidden');
+                playSound('startup');
+                
+                setTimeout(() => {
+                    alert.classList.add('hidden');
+                    const keyBtns = document.querySelectorAll('.key-btn');
+                    keyBtns.forEach(btn => {
+                        const l = btn.getAttribute('data-letter');
+                        if (!word.includes(l)) {
+                            btn.classList.add('cyber-btn-disabled');
+                        }
+                    });
+                    updateTerminal("פרוטוקול עוקף: הושארו תווים נדרשים בלבד.");
+                }, 1500);
+            }
+
+            container.innerHTML = `
+                <div class="text-center w-full">
+                    <div class="text-4xl md:text-5xl mb-3">${target.img}</div>
+                    <button onclick="speak('${target.w.toLowerCase()}')" class="cyber-btn rounded-full w-10 h-10 mb-4 text-lg flex items-center justify-center mx-auto shadow-[0_0_10px_rgba(56,189,248,0.5)]">
+                        🔊
+                    </button>
+                    <p class="text-cyan-300 mb-4 font-bold text-sm">הקלד/י את הצופן בסדר הנכון:</p>
+                    
+                    <div id="spelling-display" class="flex justify-center gap-1 mb-6 flex-wrap">
+                    </div>
+
+                    <div class="flex justify-center gap-1 md:gap-2 flex-wrap max-w-lg mx-auto">
+                        ${keys.map(k => `
+                            <button onclick="handleKeyClick('${k}', this)" data-letter="${k}" class="key-btn cyber-btn w-9 h-10 md:w-11 md:h-12 text-base md:text-lg font-bold rounded cyber-font">
+                                ${k}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            updateSpellingDisplay(target.w);
+        }
+
+        function renderStage6(container) {
+            const data = gameData[state.group];
+            const sentence = data.sentences[Math.floor(Math.random() * data.sentences.length)];
+            
+            window.simulateVoiceScan = function(btn) {
+                btn.classList.add('hidden');
+                const scanningUI = document.getElementById('scanning-ui');
+                scanningUI.classList.remove('hidden');
+                
+                playSound('type');
+                updateTerminal("מיקרופון פעיל. קולט שמע...");
+                
+                setTimeout(() => {
+                    scanningUI.innerHTML = `<div class="text-green-400 font-bold text-lg md:text-xl animate-pulse">✓ זיהוי קולי מאושר. משדר...</div>`;
+                    playSound('success');
+                    updateTerminal("זיהוי קולי תואם. המסר שודר בהצלחה.");
+                    updateScore(200);
+                    setTimeout(() => advanceGame(), 2000);
+                }, 4500); 
+            };
+
+            container.innerHTML = `
+                <div class="text-center w-full max-w-lg mx-auto">
+                    <p class="text-cyan-300 mb-6 font-bold text-sm md:text-base">נדרש אישור קולי. קרא/י את המשפט הבא בקול רם כדי לשדר:</p>
+                    
+                    <div class="bg-blue-900/40 border border-blue-500 p-4 md:p-6 rounded mb-8 shadow-[0_0_20px_rgba(59,130,246,0.3)]">
+                        <h3 class="text-2xl md:text-3xl font-bold text-white cyber-font leading-relaxed tracking-wider">
+                            ${sentence}
+                        </h3>
+                    </div>
+
+                    <button onclick="simulateVoiceScan(this)" class="cyber-btn px-6 py-3 md:px-8 md:py-4 text-lg md:text-xl font-bold rounded-full flex items-center justify-center mx-auto gap-3">
+                        <span>🎙️</span> הפעל מיקרופון לשידור
+                    </button>
+                    
+                    <div id="scanning-ui" class="hidden w-full max-w-xs mx-auto">
+                        <div class="text-cyan-400 text-xs md:text-sm mb-2 text-left cyber-font">SCANNING VOICE INPUT...</div>
+                        <div class="w-full h-4 bg-gray-800 border border-cyan-800 rounded overflow-hidden relative">
+                            <div class="h-full bg-cyan-400 w-full animate-[scan_1.5s_ease-in-out_infinite] opacity-80" style="animation-direction: alternate;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
